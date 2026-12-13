@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Language Tasks</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap');
+        
+        * { box-sizing: border-box; font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+        
+        body { 
+            background: #F2F5F9; color: #333; display: flex; flex-direction: column; 
+            min-height: 100vh; overflow-x: hidden; 
+        }
+
+        /* Tepa qism (Header) */
+        .header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; background: #fff; 
+            border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 10;
+        }
+        .header-title { font-size: 18px; font-weight: 900; color: #1e3c72; }
+        .stats { display: flex; gap: 10px; }
+        .stat-badge { background: #f0f4f8; padding: 5px 12px; border-radius: 15px; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+        .coin-icon { color: #FFD700; font-size: 18px; }
+
+        /* Asosiy oyna */
+        .container { flex: 1; padding: 15px; display: flex; flex-direction: column; gap: 15px; padding-bottom: 80px; width: 100%; max-width: 500px; margin: 0 auto; }
+        
+        /* Kartochkalar */
+        .card { background: #fff; border-radius: 20px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 10px; }
+        
+        /* Daraja kartochkasi */
+        .level-card { display: flex; align-items: center; justify-content: space-between; padding: 10px 15px; border-radius: 15px; }
+        .level-info { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+        .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; width: 100%; margin-top: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #4facfe; border-radius: 4px; width: 0%; transition: width 0.3s; }
+
+        /* Kun iborasi */
+        .daily-card { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: #fff; cursor: pointer; position: relative; overflow: hidden;}
+        .daily-card h3 { font-size: 16px; margin-bottom: 5px; }
+        .daily-word { font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; }
+        .audio-btn { background: #fff; border: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1); font-size: 18px; }
+
+        /* Pastki menyu */
+        .bottom-nav { 
+            position: fixed; bottom: 0; width: 100%; max-width: 500px; left: 50%; transform: translateX(-50%);
+            background: #fff; display: flex; justify-content: space-around; padding: 10px 0; 
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05); border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 10;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #999; cursor: pointer; transition: 0.2s; width: 20%; }
+        .nav-item.active { color: #4facfe; }
+        .nav-icon { font-size: 22px; }
+
+        /* Ichki oyna */
+        .game-screen { display: none; flex-direction: column; gap: 15px; width: 100%; }
+        .back-btn { background: #e0e0e0; border: none; padding: 10px 15px; border-radius: 15px; font-weight: 800; cursor: pointer; width: fit-content; margin-bottom: 10px; color:#333;}
+        
+        /* Test tugmalari */
+        .option-btn { background: #f8faff; border: 2px solid #e0e8f5; padding: 15px; border-radius: 15px; font-size: 16px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.2s; width: 100%; color: #333;}
+        .option-btn:active { border-color: #4facfe; background: #e6f2ff; }
+        
+        /* Kategoriya */
+        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .category-item { background: #fff; border-radius: 15px; padding: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.03); font-size: 15px; line-height: 1.3; }
+        .category-item span { display: block; font-size: 12px; color: #999; margin-top: 5px; font-weight: 600;}
+
+        /* Harflar */
+        .letter-btn { width: 50px; height: 50px; background: #fff; border: 1px solid #ddd; border-radius: 12px; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin: 5px; color: #1e3c72;}
+        
+        /* Soat */
+        .clock-face { width: 150px; height: 150px; border-radius: 50%; border: 8px solid #4facfe; margin: 20px auto; position: relative; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; color: #1e3c72; box-shadow: inset 0 0 20px rgba(0,0,0,0.05);}
+
+        .question-box { background: #fff; padding: 25px; border-radius: 20px; text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);}
+    </style>
+</head>
+<body>
+
+    <!-- TEPA QISM -->
+    <div class="header">
+        <div class="header-title">Language Tasks ❄️</div>
+        <div class="stats">
+            <div class="stat-badge"><span class="coin-icon">🪙</span> <span id="user-coins">0</span></div>
+        </div>
+    </div>
+
+    <!-- ASOSIY OYNA -->
+    <div class="container" id="main-container">
+        
+        <!-- DARAJA -->
+        <div class="card level-card">
+            <div style="width: 100%;">
+                <div style="display: flex; justify-content: space-between; width: 100%;">
+                    <div class="level-info">
+                        <span class="plant-icon" id="plant-icon">🌱</span>
+                        <span id="level-name">Beginner</span>
+                    </div>
+                    <div style="font-size: 12px; font-weight: 800; align-self: center;" id="level-target">0/200</div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="level-progress"></div></div>
+            </div>
+        </div>
+
+        <!-- KUN IBORASI (BOSSA ICHIGA KIRADI) -->
+        <div class="card daily-card" onclick="openDailyIdioms()">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h3>📌 Kun iborasi</h3>
+                <span style="font-size: 12px; opacity: 0.9;">A2 · 50 ta</span>
+            </div>
+            <div class="daily-word">have fun <span style="font-size:12px; background:rgba(255,255,255,0.3); padding:3px 8px; border-radius:10px;">Kirish ➡️</span></div>
+            <div style="font-size: 14px; opacity: 0.9;">maza qilmoq, xursand vaqt o'tkazmoq</div>
+        </div>
+
+        <!-- DARAJANI ANIQLASH -->
+        <div class="card" style="cursor: pointer;" onclick="startLevelTest()">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 24px;">🎯</span>
+                    <div>
+                        <div style="font-weight: 800; font-size: 16px;">Darajangizni aniqlang</div>
+                        <div style="font-size: 12px; color: #999;">Bepul test · 20 savol</div>
+                    </div>
+                </div>
+                <span style="font-size: 20px; color: #4facfe;">➡️</span>
+            </div>
+        </div>
+
+        <!-- SO'ZLAR BO'LIMI -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <h3 style="font-weight: 900;">Bo'limni tanlang</h3>
+        </div>
+        
+        <div class="category-grid" id="categories-area">
+            <!-- JS to'ldiradi -->
+        </div>
+    </div>
+
+    <!-- ICHKI OYNA -->
+    <div class="container game-screen" id="game-container">
+        <button class="back-btn" onclick="goBack()">⬅️ Orqaga</button>
+        <div id="game-content" style="display: flex; flex-direction: column;"></div>
+    </div>
+
+    <!-- MENYU -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-words" onclick="showMenu('words')"><span class="nav-icon">📝</span> So'zlar</div>
+        <div class="nav-item" id="nav-letters" onclick="showMenu('letters')"><span class="nav-icon">abc</span> Harflar</div>
+        <div class="nav-item" id="nav-sentences" onclick="showMenu('sentences')"><span class="nav-icon">🧩</span> Gaplar</div>
+        <div class="nav-item" id="nav-numbers" onclick="showMenu('numbers')"><span class="nav-icon">1234</span> Sonlar</div>
+        <div class="nav-item" id="nav-clock" onclick="showMenu('clock')"><span class="nav-icon">⏱️</span> Soatlar</div>
+    </div>
+
+    <script>
+        // --- ASOSIY O'ZGARUVCHILAR ---
+        let userCoins = parseInt(localStorage.getItem('userCoins')) || 0;
+        let userLevel = 1; 
+        const levels = [
+            { name: "Beginner", target: 200, icon: "🌱" },
+            { name: "Elementary", target: 200, icon: "🌿" },
+            { name: "Pre-Intermediate", target: 250, icon: "🪴" },
+            { name: "Intermediate", target: 250, icon: "🌳" },
+            { name: "Upper-Intermediate", target: 300, icon: "🌲" },
+            { name: "Advanced", target: 350, icon: "🎄" },
+            { name: "Professional", target: 9999, icon: "🏆" }
+        ];
+
+        function initApp() {
+            updateUI();
+            renderCategories();
+        }
+
+        function updateUI() {
+            document.getElementById('user-coins').innerText = userCoins;
+            document.getElementById('level-name').innerText = levels[userLevel-1].name;
+            document.getElementById('plant-icon').innerText = levels[userLevel-1].icon;
+            
+            let progressPercent = (userCoins / levels[userLevel-1].target) * 100;
+            if(progressPercent > 100) progressPercent = 100;
+            document.getElementById('level-progress').style.width = progressPercent + "%";
+            document.getElementById('level-target').innerText = `${userCoins}/${levels[userLevel-1].target}`;
+        }
+
+        function addCoin(amount) {
+            userCoins += amount;
+            localStorage.setItem('userCoins', userCoins);
+            if(userCoins >= levels[userLevel-1].target && userLevel < 7) {
+                userLevel++;
+                alert(`🎉 Tabriklaymiz! Siz ${levels[userLevel-1].name} darajasiga o'tdingiz!`);
+            }
+            updateUI();
+        }
+
+        function speak(text) {
+            let u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US'; u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- SO'ZLAR BO'LIMI (Tarjimasi tagida) ---
+        const wordsDB = [
+            { title: "Hafta kunlari", uz: "Days of the week", words: [{en:"Monday", uz:"Dushanba"}, {en:"Tuesday", uz:"Seshanba"}, {en:"Wednesday", uz:"Chorshanba"}, {en:"Thursday", uz:"Payshanba"}, {en:"Friday", uz:"Juma"}, {en:"Saturday", uz:"Shanba"}, {en:"Sunday", uz:"Yakshanba"}] },
+            { title: "Yil oylari", uz: "Months of the year", words: [{en:"January", uz:"Yanvar"}, {en:"February", uz:"Fevral"}, {en:"March", uz:"Mart"}, {en:"April", uz:"Aprel"}, {en:"May", uz:"May"}, {en:"June", uz:"Iyun"}] },
+            { title: "Pul masalalari", uz: "Money matters", words: [{en:"money", uz:"pul"}, {en:"cash", uz:"naqd pul"}, {en:"bank", uz:"bank"}] }
+        ];
+
+        function renderCategories() {
+            let area = document.getElementById('categories-area');
+            area.innerHTML = '';
+            wordsDB.forEach((cat, index) => {
+                let div = document.createElement('div');
+                div.className = 'category-item';
+                div.onclick = () => openCategory(index);
+                div.innerHTML = `<div>${cat.uz}</div><span>${cat.title} · ${cat.words.length} so'z</span>`;
+                area.appendChild(div);
+            });
+        }
+
+        function openCategory(index) {
+            showScreen('game');
+            let content = document.getElementById('game-content');
+            let cat = wordsDB[index];
+            let listHtml = cat.words.map(w => `
+                <div style="display:flex; flex-direction:column; padding:12px 0; border-bottom:1px solid #eee;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:800; font-size:18px; color:#1e3c72;">${w.en}</span>
+                        <button class="audio-btn" style="width:35px; height:35px; font-size:14px; box-shadow:none; background:#f0f4f8;" onclick="speak('${w.en}')">🔊</button>
+                    </div>
+                    <span style="color:#666; font-size:14px; margin-top:5px;">${w.uz}</span>
+                </div>
+            `).join('');
+
+            content.innerHTML = `<h2 style="font-weight:900; margin-bottom:5px;">${cat.uz}</h2><p style="color:#666; margin-bottom:15px;">${cat.title}</p><div class="card" style="padding: 5px 15px;">${listHtml}</div>`;
+        }
+
+        // --- 50 TA IBORA VA ULARNI O'RGANISH ---
+        const idiomsDB = [
+            { en: "have fun", uz: "maza qilmoq" }, { en: "make a decision", uz: "qaror qabul qilmoq" },
+            { en: "heavy rain", uz: "kuchli yomg'ir" }, { en: "do a mistake", uz: "xato qilmoq" },
+            { en: "take a break", uz: "tanaffus qilmoq" }, { en: "get up early", uz: "erta turmoq" },
+            { en: "give up", uz: "taslim bo'lmoq" }, { en: "look after", uz: "qaramoq" },
+            { en: "look for", uz: "qidirmoq" }, { en: "turn on", uz: "yoqmoq" },
+            // ... 50 tagacha shu kabi davom etadi (kodni qisqartirish uchun 10 ta yozdim, siz ko'paytirishingiz mumkin) ...
+        ];
+
+        function openDailyIdioms() {
+            showScreen('game');
+            let content = document.getElementById('game-content');
+            let listHtml = idiomsDB.map((w, i) => `
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;">
+                    <div>
+                        <div style="font-weight:800; color:#1e3c72;">${w.en}</div>
+                        <div style="color:#666; font-size:12px;">${w.uz}</div>
+                    </div>
+                    <button class="audio-btn" style="width:30px; height:30px; font-size:12px; box-shadow:none; background:#f0f4f8;" onclick="speak('${w.en}')">🔊</button>
+                </div>
+            `).join('');
+
+            content.innerHTML = `
+                <h2 style="font-weight:900; margin-bottom:5px;">Kun iboralari</h2>
+                <p style="color:#666; margin-bottom:15px;">Barcha iboralarni o'rganib chiqing</p>
+                <div class="card" style="padding:5px 15px; max-height: 300px; overflow-y: auto;">${listHtml}</div>
+                <button class="option-btn" style="background:#4facfe; color:#fff; margin-top:15px;" onclick="startIdiomSpelling()">Spelling mashqini boshlash</button>
+            `;
+        }
+
+        function startIdiomSpelling() {
+            let content = document.getElementById('game-content');
+            let randomIdiom = idiomsDB[Math.floor(Math.random() * idiomsDB.length)];
+            
+            content.innerHTML = `
+                <div class="card" style="text-align:center; padding:30px;">
+                    <h3 style="color:#666; font-size:16px; margin-bottom:10px;">Inglizcha yozing:</h3>
+                    <h2 style="font-weight:900; color:#1e3c72; font-size:24px; margin-bottom:20px;">${randomIdiom.uz}</h2>
+                    <input type="text" id="spell-input" style="width:100%; padding:15px; border-radius:15px; border:2px solid #4facfe; font-size:18px; outline:none; text-align:center; font-weight:800;" placeholder="Javobni yozing...">
+                </div>
+                <button class="option-btn" style="background:#11998e; color:#fff; margin-top:15px;" onclick="checkSpelling('${randomIdiom.en}')">Tekshirish</button>
+            `;
+        }
+
+        function checkSpelling(correctAnswer) {
+            let val = document.getElementById('spell-input').value.trim().toLowerCase();
+            if(val === correctAnswer.toLowerCase()) {
+                addCoin(0.5);
+                alert("✅ To'g'ri! +0.5 tanga");
+                startIdiomSpelling();
+            } else {
+                alert("❌ Xato! To'g'ri javob: " + correctAnswer);
+            }
+        }
+
+        // --- 20 TA TEST (DARAJANI ANIQLASH) ---
+        const testQuestions = [
+            { q: "I ___ a student.", options: ["am", "is", "are", "be"], a: "am" },
+            { q: "She ___ to school every day.", options: ["go", "goes", "going", "went"], a: "goes" },
+            { q: "They ___ playing football now.", options: ["is", "am", "are", "be"], a: "are" },
+            { q: "He ___ a new car last week.", options: ["buy", "buys", "bought", "buying"], a: "bought" },
+            { q: "We have lived here ___ 2010.", options: ["for", "since", "from", "in"], a: "since" },
+            { q: "If it ___ tomorrow, we will stay home.", options: ["rain", "rains", "will rain", "rained"], a: "rains" },
+            { q: "She is ___ than her sister.", options: ["tall", "taller", "tallest", "more tall"], a: "taller" },
+            { q: "I ___ TV when you called me.", options: ["watch", "watched", "was watching", "am watching"], a: "was watching" },
+            { q: "He hasn't finished his homework ___.", options: ["yet", "already", "still", "ever"], a: "yet" },
+            { q: "This is the ___ book I have ever read.", options: ["good", "better", "best", "well"], a: "best" },
+            { q: "They ___ to Paris next summer.", options: ["go", "went", "will go", "have gone"], a: "will go" },
+            { q: "I enjoy ___ books.", options: ["read", "reading", "to read", "reads"], a: "reading" },
+            { q: "She ___ her keys yesterday.", options: ["lose", "loses", "lost", "losing"], a: "lost" },
+            { q: "You ___ smoke here.", options: ["must", "mustn't", "can", "should"], a: "mustn't" },
+            { q: "If I ___ rich, I would travel the world.", options: ["am", "is", "was", "were"], a: "were" },
+            { q: "The movie was ___ boring.", options: ["very", "much", "many", "a lot"], a: "very" },
+            { q: "I have been learning English ___ two years.", options: ["since", "for", "from", "ago"], a: "for" },
+            { q: "He asked me where I ___.", options: ["live", "lived", "living", "lives"], a: "lived" },
+            { q: "It's the ___ movie I've ever seen.", options: ["worse", "worst", "bad", "badly"], a: "worst" },
+            { q: "You should ___ your homework.", options: ["do", "make", "does", "doing"], a: "do" }
+        ];
+        let currentTestIndex = 0;
+        let testScore = 0;
+
+        function startLevelTest() {
+            currentTestIndex = 0;
+            testScore = 0;
+            showTestQuestion();
+        }
+
+        function showTestQuestion() {
+            showScreen('game');
+            let content = document.getElementById('game-content');
+            
+            if(currentTestIndex >= testQuestions.length) {
+                let levelRes = testScore > 16 ? "B2 Upper-Intermediate" : (testScore > 12 ? "B1 Intermediate" : (testScore > 8 ? "A2 Elementary" : "A1 Beginner"));
+                content.innerHTML = `
+                    <h2 style="font-weight:900; margin-bottom:15px; text-align:center;">Test Yakunlandi!</h2>
+                    <div class="card" style="text-align:center; padding:30px;">
+                        <div style="font-size:50px; margin-bottom:10px;">🎯</div>
+                        <h3 style="margin-bottom:10px;">Sizning darajangiz:</h3>
+                        <div style="font-size:24px; font-weight:900; color:#4facfe;">${levelRes}</div>
+                        <p style="margin-top:15px; color:#666;">To'g'ri javoblar: ${testScore} / 20</p>
+                    </div>
+                    <button class="option-btn" style="margin-top:20px; background:#4facfe; color:#fff;" onclick="goBack()">Yopish</button>
+                `;
+                return;
+            }
+
+            let q = testQuestions[currentTestIndex];
+            content.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <span style="font-weight:800;">Savol ${currentTestIndex + 1}/20</span>
+                </div>
+                <div class="question-box">${q.q}</div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    ${q.options.map(opt => `<button class="option-btn" onclick="checkTestAnswer('${opt}', '${q.a}')">${opt}</button>`).join('')}
+                </div>
+            `;
+        }
+
+        function checkTestAnswer(selected, correct) {
+            if(selected === correct) { testScore++; addCoin(1); }
+            currentTestIndex++;
+            showTestQuestion();
+        }
+
+        // --- SONLAR (1 dan trilliongacha mantiqan) ---
+        const numbersDB = [
+            {n: 1, en: "One", uz: "Bir"}, {n: 2, en: "Two", uz: "Ikki"}, {n: 3, en: "Three", uz: "Uch"},
+            {n: 4, en: "Four", uz: "To'rt"}, {n: 5, en: "Five", uz: "Besh"}, {n: 10, en: "Ten", uz: "O'n"},
+            {n: 100, en: "One hundred", uz: "Yuz"}, {n: 1000, en: "One thousand", uz: "Ming"},
+            {n: 1000000, en: "One million", uz: "Million"}, {n: 1000000000, en: "One billion", uz: "Milliard"},
+            {n: 1000000000000, en: "One trillion", uz: "Trillion"}
+        ];
+
+        // --- SOATLAR ---
+        const timesDB = [
+            { time: "3:00", en: "It's three o'clock", uz: "Soat 3" },
+            { time: "3:15", en: "It's a quarter past three", uz: "Soat 3 dan 15 daqiqa o'tdi" },
+            { time: "3:30", en: "It's half past three", uz: "Soat 3 yarim" },
+            { time: "3:45", en: "It's a quarter to four", uz: "Soat 4 ga 15 daqiqa qoldi" },
+            { time: "3:05", en: "It's five past three", uz: "Soat 3 dan 5 daqiqa o'tdi" }
+        ];
+
+        // --- MENYULAR (Pastki qism uchun) ---
+        function showMenu(type) {
+            showScreen('game');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-' + type).classList.add('active');
+            let content = document.getElementById('game-content');
+
+            if(type === 'words') { goBack(); }
+            else if(type === 'letters') {
+                content.innerHTML = `<h2 style="font-weight:900; margin-bottom:15px;">Alifbo</h2>
+                    <div style="display:flex; flex-wrap:wrap; justify-content:center;">
+                        ${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').map(l => `<button class="letter-btn" onclick="speak('${l}')">${l}</button>`).join('')}
+                    </div>`;
+            } 
+            else if(type === 'sentences') {
+                content.innerHTML = `<h2 style="font-weight:900; margin-bottom:15px;">Gaplar (Zamonlar)</h2>
+                    <div class="card">
+                        <h3 style="margin-bottom:10px;">Present Simple</h3>
+                        <p style="color:#666; font-size:14px; margin-bottom:10px;">I go to school every day.</p>
+                        <button class="option-btn" onclick="speak('I go to school every day')">🔊 Eshitish</button>
+                    </div>`;
+            } 
+            else if(type === 'numbers') {
+                let list = numbersDB.map(n => `
+                    <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;">
+                        <div style="font-weight:800; color:#1e3c72; width:80px;">${n.n}</div>
+                        <div style="flex:1;">${n.en} <br><span style="font-size:12px; color:#666;">${n.uz}</span></div>
+                        <button class="audio-btn" style="width:30px; height:30px; font-size:12px; box-shadow:none; background:#f0f4f8;" onclick="speak('${n.en}')">🔊</button>
+                    </div>
+                `).join('');
+                content.innerHTML = `<h2 style="font-weight:900; margin-bottom:15px;">Sonlar</h2><div class="card" style="padding:5px 15px; max-height: 400px; overflow-y: auto;">${list}</div>`;
+            } 
+            else if(type === 'clock') {
+                let list = timesDB.map(t => `
+                    <div class="card" style="text-align:center; margin-bottom:10px;">
+                        <div class="clock-face" style="width:100px; height:100px; font-size:20px; border-width:4px;">${t.time}</div>
+                        <p style="font-weight:800; font-size:16px;">${t.en}</p>
+                        <p style="font-size:12px; color:#666; margin-bottom:10px;">${t.uz}</p>
+                        <button class="audio-btn" style="margin: 0 auto; width:35px; height:35px; font-size:14px;" onclick="speak('${t.en}')">🔊</button>
+                    </div>
+                `).join('');
+                content.innerHTML = `<h2 style="font-weight:900; margin-bottom:15px;">Soatlar</h2>${list}`;
+            }
+        }
+
+        function showScreen(screen) {
+            if(screen === 'game') {
+                document.getElementById('main-container').style.display = 'none';
+                document.getElementById('game-container').style.display = 'flex';
+            } else {
+                document.getElementById('game-container').style.display = 'none';
+                document.getElementById('main-container').style.display = 'flex';
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                document.getElementById('nav-words').classList.add('active');
+            }
+        }
+
+        function goBack() { showScreen('main'); }
+
+        initApp();
+    </script>
+</body>
+</html>
